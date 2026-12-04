@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this code or the web demo, please cite it as below."
+type: software
+title: "RDIMC: Rotational Dynamics in Motor Cortex"
+abstract: "A reimplementation of jPCA (Churchland et al., 2012) in Python with an interactive 3D web demo of rotational population dynamics in macaque motor cortex."
+authors:
+  - family-names: Zhong
+    given-names: Peilin
+    alias: Larry
+  - family-names: Gong
+    given-names: Ryan
+repository-code: "https://github.com/Larryzpl123/RDIMC"
+url: "https://larryzpl123.github.io/RDIMC/"
+keywords:
+  - jPCA
+  - motor cortex
+  - neural population dynamics
+  - linear algebra
+references:
+  - type: article
+    title: "Neural population dynamics during reaching"
+    authors:
+      - family-names: Churchland
+        given-names: Mark M.
+      - family-names: Cunningham
+        given-names: John P.
+      - family-names: Kaufman
+        given-names: Matthew T.
+      - family-names: Foster
+        given-names: Justin D.
+      - family-names: Nuyujukian
+        given-names: Paul
+      - family-names: Ryu
+        given-names: Stephen I.
+      - family-names: Shenoy
+        given-names: Krishna V.
+    journal: Nature
+    volume: 487
+    start: 51
+    end: 56
+    year: 2012
+    doi: 10.1038/nature11129
