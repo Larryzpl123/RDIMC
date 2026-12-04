@@ -426,9 +426,9 @@ const TOUR=[
  {k:'time',ds:'J',d:12,n:'Rotation over time · monkey J'},
  {k:'shuf',ds:'N',d:15,pre(){NULLS.shuf=true;NULLS.tme=true},n:'Null tests · monkey N'},
  {k:'army',d:10,n:'Monkey army'},
- {k:'bci',d:10,post(){cur.Z.go(0)},n:'BCI · A ellipses'},
- {k:'bci',d:10,post(){cur.Z.go(1)},n:'BCI · B nearest center'},
- {k:'bci',d:10,post(){cur.Z.go(2)},n:'BCI · C day 1 → day 2'}
+ {k:'bci',d:6,post(){cur.Z.go(0)},n:'BCI · A ellipses'},
+ {k:'bci',d:6,post(){cur.Z.go(1)},n:'BCI · B nearest center'},
+ {k:'bci',d:6,post(){cur.Z.go(2)},n:'BCI · C day 1 → day 2'}
 ].filter(st=>st.k==='syn'||SC[st.k]);
 let tourI=-1,tourT=0,tourPaused=false;
 function tourUI(){const b=$('#tour'),bar=$('#tourbar');$('#tourx').hidden=tourI<0;b.classList.toggle('paused',tourI>=0&&tourPaused);if(tourI<0){b.textContent='▶ Play all';b.classList.remove('on');bar.style.width='0'}else{b.textContent=(tourPaused?'▶ Resume · ':'❚❚ Pause · ')+(tourI+1)+'/'+TOUR.length+' '+TOUR[tourI].n;b.classList.add('on')}}
