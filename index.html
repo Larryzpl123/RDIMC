@@ -12,7 +12,7 @@ LAYOUT: full-bleed stage with glass overlays; stacks under 640px */
 :root{color-scheme:dark;--bg:#04060b;--ink:#e8ecf4;--mut:#8b94a7;--tl:#35e0c2;--co:#ff5b3a;--glass:rgba(9,13,22,.76);--ln:rgba(255,255,255,.1)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 .tour{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--tl);background:transparent;color:var(--tl);font:500 13px/1.2 "Space Grotesk",sans-serif;cursor:pointer;margin:-4px 0 6px;padding:4px 10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tour:hover{background:rgba(53,224,194,.1)}.tour.on{background:rgba(53,224,194,.14)}
-#d.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#d.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .dmore{background:none;border:0;color:var(--tl);font:500 12.5px/1.2 "Space Grotesk",sans-serif;cursor:pointer;padding:2px 0;margin:-6px 0 10px}.dmore:hover{text-decoration:underline}
 .tourtrack{height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-bottom:12px;overflow:hidden}#tourbar{height:100%;width:0;background:var(--tl)}
 *{box-sizing:border-box;min-width:0}
@@ -386,7 +386,7 @@ sx.fillStyle='#8b94a7';sx.textAlign='left';sx.fillText('40%',8,y0+26);sx.textAli
 const SC={syn:SYN,real:{N:mkReal('N'),J:mkReal('J')},comb:{N:mkComb('N'),J:mkComb('J')}};
 if(EX){['army','bci'].forEach(k=>{if(!EX[k]){const b=$('[data-s="'+k+'"]');if(b)b.remove()}});SC.basis={N:mkBasis('N'),J:mkBasis('J')};SC.time={N:mkTime('N'),J:mkTime('J')};SC.shuf={N:mkShuf('N'),J:mkShuf('J')};if(EX.army){const a=mkArmy();SC.army={N:a,J:a}}if(EX.bci){const b=mkBCI();SC.bci={N:b,J:b}}}else['basis','time','shuf','army','bci'].forEach(k=>{const b=$('[data-s="'+k+'"]');if(b)b.remove()});let cur=null,tab='syn',ds='N';
 const dsCtl=()=>'<div class="ds" role="group" aria-label="Dataset">'+['N','J'].map(k=>`<button data-ds="${k}" class="${k===ds?'on':''}">${DS_TEXT[k].name}</button>`).join('')+'</div>';
-function descFold(fold){const d=$('#d'),m=$('#dmore');d.classList.add('clamp');const over=d.scrollHeight>d.clientHeight+1;if(!fold)d.classList.remove('clamp');m.hidden=!over;m.textContent=fold?'More ▾':'Less ▴';m.setAttribute('aria-expanded',String(!fold))}
+function descFold(fold){const d=$('#d'),m=$('#dmore');d.classList.add('clamp');const over=d.scrollHeight>d.clientHeight+2;if(!fold)d.classList.remove('clamp');m.hidden=!over;m.textContent=fold?'More ▾':'Less ▴';m.setAttribute('aria-expanded',String(!fold))}
 $('#dmore').addEventListener('click',()=>descFold(!$('#d').classList.contains('clamp')));
 addEventListener('resize',()=>descFold($('#d').classList.contains('clamp')));
 function show(k){tab=k;cur=k==='syn'?SYN:k==='real'?realScene(ds):SC[k][ds];document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
