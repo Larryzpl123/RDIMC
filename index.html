@@ -11,6 +11,10 @@ COLOUR and TYPE: near-black, teal and coral, ice-blue structure; Space Grotesk +
 LAYOUT: full-bleed stage with glass overlays; stacks under 640px */
 :root{color-scheme:dark;--bg:#04060b;--ink:#e8ecf4;--mut:#8b94a7;--tl:#35e0c2;--co:#ff5b3a;--glass:rgba(9,13,22,.76);--ln:rgba(255,255,255,.1)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+.tour{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--tl);background:transparent;color:var(--tl);font:500 13px/1.2 "Space Grotesk",sans-serif;cursor:pointer;margin:-4px 0 6px;padding:4px 10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tour:hover{background:rgba(53,224,194,.1)}.tour.on{background:rgba(53,224,194,.14)}
+#d.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.dmore{background:none;border:0;color:var(--tl);font:500 12.5px/1.2 "Space Grotesk",sans-serif;cursor:pointer;padding:2px 0;margin:-6px 0 10px}.dmore:hover{text-decoration:underline}
+.tourtrack{height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-bottom:12px;overflow:hidden}#tourbar{height:100%;width:0;background:var(--tl)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
 .stage{position:relative;height:clamp(620px,100vh,980px);overflow:hidden}
@@ -47,12 +51,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tl);outline-off
 <canvas id="gl" aria-label="3D view of rotational population dynamics"></canvas>
 <div class="pane hud">
 <div class="tabs" role="tablist" aria-label="Version"><button data-s="syn" role="tab">Synthetic</button><button data-s="real" role="tab">Real data</button><button data-s="comb" role="tab">Combined</button><button data-s="basis" role="tab">Basis change</button><button data-s="time" role="tab">Over time</button><button data-s="shuf" role="tab">Null tests</button><button data-s="army" role="tab">Monkey army</button><button data-s="bci" role="tab">BCI</button></div>
-<h1 id="t">Loading</h1><p id="d">Loading the 3D scene.</p><span class="chip" id="ch"></span>
+<button id="tour" class="tour" aria-label="Play all tabs one after another">▶ Play all</button><div class="tourtrack"><div id="tourbar"></div></div>
+<h1 id="t">Loading</h1><p id="d" class="clamp">Loading the 3D scene.</p><button id="dmore" class="dmore" hidden aria-expanded="false">More ▾</button><span class="chip" id="ch"></span>
 <div class="eq" id="eq"></div><div class="ctl" id="ctl"></div>
 </div>
 <div class="pane side"><canvas id="sc"></canvas></div>
 </div>
-<div class="foot">Monkey N: trial-averaged firing rates from the official jPCA code pack (exampleData.mat), the data used for Fig. 3f of Churchland et al., <a href="https://doi.org/10.1038/nature11129">Nature 2012</a>; time zero is neural movement onset. Monkey J: full MC_Maze session (<a href="https://dandiarchive.org/dandiset/000128">DANDI 000128</a>); we built firing rates from raw spike times (30 ms Gaussian smoothing, trial average per condition), time zero is hand movement onset. Both datasets go through the same steps, following the code pack’s jPCA.m: normalise each neuron by its firing-rate range + 5 spikes/s, remove the cross-condition mean, PCA to 6 dimensions on −50 to +150 ms, then least-squares fits of dx/dt = Mx with dx = x(t+10 ms) − x(t). R² = 1 − Σerror² / Σdx². Tubes show −50 to +200 ms at 1/10 speed. Drag to orbit; W/S or the scroll wheel zoom, A/D and Q/E move, R resets the view; ← → switch monkey, model or session. The Basis change, Over time and Null tests tabs use the same steps; for monkey J they normalise over −450 to +550 ms, so their monkey J numbers differ slightly from the Real data tab.</div>
+<div class="foot">Monkey N: trial-averaged firing rates from the official jPCA code pack (exampleData.mat), the data used for Fig. 3f of Churchland et al., <a href="https://doi.org/10.1038/nature11129">Nature 2012</a>; time zero is neural movement onset. Monkey J: full MC_Maze session (<a href="https://dandiarchive.org/dandiset/000128">DANDI 000128</a>); we built firing rates from raw spike times (30 ms Gaussian smoothing, trial average per condition), time zero is hand movement onset. Both datasets go through the same steps, following the code pack’s jPCA.m: normalise each neuron by its firing-rate range + 5 spikes/s, remove the cross-condition mean, PCA to 6 dimensions on −50 to +150 ms, then least-squares fits of dx/dt = Mx with dx = x(t+10 ms) − x(t). R² = 1 − Σerror² / Σdx². Tubes show −50 to +200 ms at 1/10 speed. Drag to orbit; W/S or the scroll wheel zoom, A/D and Q/E move, R resets the view; ← → switch monkey, model or session. Play all (or P) runs every tab in turn; during it, ← → jump between steps. The Basis change, Over time and Null tests tabs use the same steps; for monkey J they normalise over −450 to +550 ms, so their monkey J numbers differ slightly from the Real data tab.</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
@@ -151,7 +156,7 @@ const tLabel=(t,key)=>'<i>t = '+(t>=0?'+':'−')+Math.abs(Math.round(t*1000))+' 
 let PCK=6;const REALK={};
 const realScene=key=>PCK===6||!EX||!EX.pcs?SC.real[key]:(REALK[key+PCK]||(REALK[key+PCK]=mkReal(key,EX.pcs[key][PCK],PCK)));
 function mkReal(key,RD,kk){kk=kk||6;const P=prep(RD||ALL[key]),s=base(),L=realLayer(s,.75,P);
-return{s,cam:[1.2,5.4,3.2],t:'Real motor cortex data',c:'PCA → least squares → eigenvectors',
+return{s,cam:[1.2,5.4,3.2],restart(){clock=0},t:'Real motor cortex data',c:'PCA → least squares → eigenvectors',
 d:DS_TEXT[key].d+' Each tube is one condition’s population state, projected onto the plane where the best-fitting skew-symmetric M rotates fastest. White dots mark time zero. The slider changes how many PCs the model uses (6 is the standard choice).',
 ctl:()=>EX&&EX.pcs?`<label>PCs<input type="range" id="pck" min="2" max="12" step="2" value="${kk}"><output id="pco">${kk}</output></label>`:'',
 bind(){const r=$('#pck');if(!r)return;r.addEventListener('input',()=>{$('#pco').textContent=r.value});r.addEventListener('change',()=>{PCK=+r.value;show('real')})},
@@ -164,7 +169,7 @@ let err=0;P.RD.traj.forEach((c,k)=>{const x0=toV(c[P.w0]),path=[];for(let i=0;i<
 GG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path),40,.008,5),new THREE.MeshBasicMaterial({color:mix(P.rank[k],.45),transparent:true,opacity:.5,depthWrite:false})))});
 err/=P.RD.traj.length*(P.w1-P.w0+1);
 const M=new THREE.Matrix4().set(0,0,W,0,0,0,0,0,-W,0,0,0,0,0,0,1);
-return{s,cam:[1.6,5,3.6],t:'Model versus data',c:'skew-symmetric fit · matrix exponential',GG,
+return{s,cam:[1.6,5,3.6],restart(){clock=0},t:'Model versus data',c:'skew-symmetric fit · matrix exponential',GG,
 d:'The particle flow is e^{Mt} with the skew-symmetric M fitted to '+(key==='N'?'monkey N':'monkey J')+', shown in the top jPC plane. Thin ghost tubes start where each real condition starts and follow the model; solid tubes are what the neurons actually did. Where they part is what a pure rotation cannot explain.',
 update(dt){GG.visible=ghosts;clock+=dt*SPEED;const t=Math.min(P.tNow(),P.T[P.i1]);L.place(t);const th=W*dt*SPEED,cs=Math.cos(th),sn=Math.sin(th);
 F.step(new THREE.Matrix4().set(cs,0,sn,0,0,1,0,0,-sn,0,cs,0,0,0,0,1),M,dt,SPEED*1.6,.55);
@@ -194,7 +199,7 @@ orth=0;for(let r=0;r<3;r++)for(let q=0;q<3;q++){let g=0;for(let d=0;d<6;d++)g+=W
 for(let c=0;c<NC;c++)for(let i=0;i<NT;i++){const x=B.traj[c][i],o=(c*NT+i)*3;let p0=0,p1=0,p2=0;for(let d=0;d<6;d++){p0+=x[d]*W[0][d];p1+=x[d]*W[1][d];p2+=x[d]*W[2][d]}vp[o]=p0;vp[o+1]=p2*.7;vp[o+2]=-p1}
 PA.needsUpdate=true;lp.forEach(l=>l.material.opacity=1-u);lj.forEach(l=>l.material.opacity=u);ring.material.opacity=.45*u}
 const row=r=>'['+W[r].map(f).join(' ')+' ]';
-return{s,cam:[1.2,5.4,3.2],t:'Change of basis: PCA → jPCA',c:'orthogonal matrices · matrix log and exp',
+return{s,cam:[1.2,5.4,3.2],restart(){play=true;cyc=0;clk=0},t:'Change of basis: PCA → jPCA',c:'orthogonal matrices · matrix log and exp',
 d:'The same 6-D neural trajectories ('+(key==='N'?'monkey N':'monkey J')+'), seen through two different sets of three axes. At s = 0 the axes are PC1–PC3, the directions of largest variance. At s = 1 they are jPC1–jPC3: jPC1 and jPC2 span the plane where the fitted skew-symmetric M rotates fastest, and jPC3 is the first axis of its second plane. In between, the axes turn smoothly as W(s) = expm(s·log Q), where Q is the 6 × 6 orthogonal matrix that carries the PC axes onto the jPC axes. The data never change; only the point of view does.',
 ctl:()=>`<label>basis s<input type="range" id="rsb" min="0" max="1" step="0.01" value="${u}"><output id="osb"></output></label><label class="tg"><input type="checkbox" id="plb"> play automatically</label>`,
 bind(){const r=$('#rsb'),o=$('#osb'),k=$('#plb');k.checked=play;o.textContent=u.toFixed(2);r.addEventListener('input',()=>{play=false;k.checked=false;u=+r.value;o.textContent=u.toFixed(2)});k.addEventListener('change',()=>{play=k.checked;if(play)cyc=u<.5?0:6})},
@@ -226,7 +231,7 @@ const R2=WS.map(w=>w.r2s),lo=Math.min(...R2),hi=Math.max(...R2);let early=-1;whi
 const d=early>=0?'Monkey J’s recording starts 450 ms before movement onset. In windows centred at '+ms(WS[early].c)+' ms or earlier, the skew-symmetric M explains less than 5% of the change in activity; the rotation builds up from there and peaks around movement onset.'
 :'Monkey N’s recording starts only 50 ms before movement onset, so every window already contains the rotation: R² for the skew-symmetric M stays between '+lo.toFixed(2)+' and '+hi.toFixed(2)+'.';
 let clk=0;
-return{s,cam:[1.2,5.4,3.2],t:'Rotation over time',c:'sliding-window jPCA · eigenvalues',
+return{s,cam:[1.2,5.4,3.2],restart(){clk=0},t:'Rotation over time',c:'sliding-window jPCA · eigenvalues',
 d:'jPCA refitted in every 200 ms window, stepped by 20 ms. The comets show the population state in the main jPC plane (fitted on −50 to +150 ms); the side panel shows the current window’s eigenvalues and how well each M explains the data. '+d,
 update(dt){clk+=dt*SPEED;const dur=T[NT-1]-T[0],tq=Math.min(T[0]+clk%(dur+.2),T[NT-1]);
 for(let c=0;c<NC;c++){for(let j=0;j<K;j++){at(c,Math.max(T[0],tq-j*dT/2)).toArray(cp,(c*K+j)*6);at(c,Math.max(T[0],tq-(j+1)*dT/2)).toArray(cp,(c*K+j)*6+3)}at(c,tq).toArray(hp,c*3)}
@@ -246,7 +251,7 @@ if(T0<0&&T1>0){sx.strokeStyle='rgba(255,255,255,.18)';sx.setLineDash([3,3]);sx.b
 sx.strokeStyle='rgba(53,224,194,.25)';sx.beginPath();sx.moveTo(14,y0);sx.lineTo(w-14,y0);sx.stroke();
 sx.strokeStyle='#35e0c2';sx.lineWidth=1.5;sx.beginPath();sx.moveTo(X(tq),y1-4);sx.lineTo(X(tq),y0);sx.stroke();sx.lineWidth=1}
 /* H: real data versus two null models (condition shuffle, TME surrogate), same scale */
-const NULLS={shuf:true,tme:false};
+const NULLS={shuf:true,tme:true};
 const fitCam=c=>{const k=Math.max(1,2/Math.max(.5,cv.clientWidth/Math.max(1,cv.clientHeight)));return c.map(v=>v*k)};
 /* one panel at a time: arrow keys, the buttons, or a click switch which panel is shown; Esc or "all" shows them all */
 function switcher(count,names,apply){let f=-1;
@@ -268,11 +273,11 @@ const sub=(a,b)=>'R² skew '+a.toFixed(3)+' · full '+b.toFixed(3);
 const P={real:panel(S.real,'real data',sub(S.real_r2s,S.real_r2f)),shuf:panel(S.shuf,'condition shuffle',sub(S.shuf_r2s,S.shuf_r2f)),tme:panel(TM.traj,'TME surrogate',sub(TM.r2s,TM.r2f))};
 const word=c=>c===0?'none':String(c),nmK={real:'real data',shuf:'condition shuffle',tme:'TME surrogate'},onK=()=>['real'].concat(['shuf','tme'].filter(k=>NULLS[k]));
 const Z=switcher(()=>onK().length,()=>onK().map(k=>nmK[k]),f=>{self.layout(f);return self.cam});Z.groups=()=>onK().map(k=>P[k]);
-const self={s,cam:[0,8.2,6.4],still:true,Z,t:'Real versus null models',c:'permutation test · tensor maximum entropy',
+const self={s,cam:[0,8.2,6.4],still:true,Z,restart(){clk=0},t:'Real versus null models',c:'permutation test · tensor maximum entropy',
 d:'Real '+(key==='N'?'monkey N':'monkey J')+' data next to two null models, all analysed by identical jPCA and drawn at the same scale. Condition shuffle (experiment A): each neuron’s condition labels are permuted independently, so every neuron keeps its own responses but the coordination across neurons is broken. TME surrogate (Elsayed & Cunningham 2017): random data with the same covariance across time, across neurons and across conditions as the real data, and otherwise as random as possible; this is the stricter control. Skew / full ratio: '+word(hits(S.p,S.n_shuffles))+' of '+S.n_shuffles+' shuffles and '+word(hits(TM.p,TM.n))+' of '+TM.n+' TME surrogates reached the real value.',
-layout(f){let on=onK();if(f>=0)on=[on[f]];const n=on.length,sc=[.9,.8,.7][n-1],gap=[0,5.4,10][n-1];
+layout(f){let on=onK();if(f>=0)on=[on[f]];const n=on.length,sc=[.9,.8,.7][n-1],gap=[0,4.6,7.9][n-1];
 Object.keys(P).forEach(k=>{const i=on.indexOf(k);P[k].visible=i>=0;if(i>=0){P[k].scale.setScalar(sc);P[k].position.x=n===1?0:(n===3?.5:0)-gap/2+gap*i/(n-1);P[k].position.z=-[.4,.7,1][n-1];const lw=[1.5,2.3,2.9][n-1]/sc,[l1,l2]=P[k].userData.labels;[l1,l2].forEach(l=>l.scale.set(lw,lw/8,1));l1.position.set(-lw*.66,2.1,-2.6);l2.position.set(-lw*.66,2.1-lw*.14,-2.6)}});
-self.cam=fitCam([[0,6.4,2.2],[0,9.6,3.2],[0,12.6,4.1]][n-1])},
+self.cam=fitCam([[0,6.4,2.2],[0,8.6,2.9],[0,10.9,3.6]][n-1])},
 ctl:()=>'<label class="tg"><input type="checkbox" id="nS"> condition shuffle (experiment A)</label><label class="tg"><input type="checkbox" id="nT"> TME surrogate (Elsayed &amp; Cunningham 2017)</label>'+Z.ctl(),
 bind(){[['nS','shuf'],['nT','tme']].forEach(([id,k])=>{const b=$('#'+id);b.checked=NULLS[k];b.addEventListener('change',()=>{NULLS[k]=b.checked;Z.go(-1)})});Z.reset();self.layout(-1);Z.bind()},
 update(dt){clk+=dt*SPEED;const fi=Math.min(NT-1.001,(clk%((T[NT-1]-T[0])+.15))/dtS),a=Math.floor(fi);heads.forEach(({hd,path})=>hd.position.copy(path[a]).lerp(path[a+1],fi-a));
@@ -306,7 +311,7 @@ GS.forEach((G,i)=>{const one=f>=0,vis=!one||i===f,sc2=one?.9:sc,lw=one?1.5/sc2:5
 G.position.copy(one?V(0,0,-.4):G.userData.home);l1.scale.set(lw,lw/8,1);l2.scale.set(lw,lw/8,1);l1.position.set(-lw*.47,0,one?-2.75-lw*.16:-3.75);l2.position.set(-lw*.47,0,one?-2.75:-2.95)});
 return f>=0?[0,6.4,2.2]:fitCam([0,13.4,3.9])});Z.groups=()=>GS;
 const nJ=A.filter(d=>d.monkey==='Jenkins').length,nN=n-nJ,nSk=Object.keys(EX.army_skipped||{}).length;let clk=0;
-return{s,get cam(){return fitCam([0,13.4,3.9])},still:true,noDs:true,Z,ctl:Z.ctl,bind(){Z.go(-1);Z.bind()},t:'Monkey army',c:'every session · same pipeline · two null models',
+return{s,get cam(){return fitCam([0,13.4,3.9])},still:true,noDs:true,Z,restart(){clk=0},ctl:Z.ctl,bind(){Z.go(-1);Z.bind()},t:'Monkey army',c:'every session · same pipeline · two null models',
 d:'Every maze-task session in DANDI 000070 (the array data of Churchland et al. 2012): '+nJ+' from monkey J and '+nN+' from monkey N, 192 array channels each'+(nSk?' ('+nSk+' more sessions use a task with only 4 reach targets, too few conditions for jPCA, and are left out)':'')+', put through exactly the same steps as the Real data tab. Conditions are the maze conditions with a fixed target. Each session also got '+nn+' condition shuffles and '+nn+' TME surrogates. Bars in the side panel: R² of the skew-symmetric M per session, with the TME surrogates’ average as a tick.',
 update(dt){clk+=dt*SPEED;const fi=Math.min(NT-1.001,(clk%((T[NT-1]-T[0])+.15))/dtS),a=Math.floor(fi);heads.forEach(({hd,path})=>{const j=Math.min(path.length-1.001,fi),b=Math.floor(j);hd.position.copy(path[b]).lerp(path[b+1],j-b)});
 $('#eq').innerHTML=n+' sessions ('+nJ+' monkey J, '+nN+' monkey N)\nR² skew-symmetric M   '+Math.min(...rs).toFixed(2)+'–'+Math.max(...rs).toFixed(2)+'  (median '+med(rs).toFixed(2)+')\nskew / unconstrained  '+Math.min(...rat).toFixed(2)+'–'+Math.max(...rat).toFixed(2)+'\nrotation frequency    '+Math.min(...fq).toFixed(2)+'–'+Math.max(...fq).toFixed(2)+' Hz\n<b>p(R² skew), TME</b>     ≤ '+Math.max(...pT).toFixed(3)+' in every session\np(R² skew), shuffle   ≤ '+Math.max(...pS).toFixed(3)+' in every session\n<i>t = '+ms(T[0]+a*dtS)+' ms</i> from hand movement onset';
@@ -355,7 +360,7 @@ G.add(lbl(sub+' · '+view+': '+VS[view],'#e8ecf4',2.6,-R,-R-.75))}
 const Z={get i(){return VIEWS.indexOf(view)},step(d){view=VIEWS[(VIEWS.indexOf(view)+d+3)%3];build();sync()},go(i){if(i>=0){view=VIEWS[i];build();sync()}},pick(){},groups:()=>[]};
 function sync(){document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));const sl=$('#bsub');if(sl)sl.value=sub}
 build();
-return{s,get cam(){return fitCam([0,7.6,2.1])},still:true,noDs:true,Z,t:'BCI: covariance as geometry',c:'eigenvectors · CSP (generalized eigenproblem) · nearest center',
+return{s,get cam(){return fitCam([0,7.6,2.1])},still:true,noDs:true,Z,restart(){build()},t:'BCI: covariance as geometry',c:'eigenvectors · CSP (generalized eigenproblem) · nearest center',
 d:'A comparison case from motor-imagery BCI: BCI Competition IV 2a, 9 people imagining left or right hand movement, two sessions on different days. Each trial is 2 s of 22-channel EEG (8–30 Hz). CSP, a generalized eigenvalue problem fitted on day 1 only, projects the 22 channels onto 2 components, so each trial becomes a 2 × 2 covariance matrix. A: each covariance as an ellipse. B: classify by the nearer class center. C: apply day 1’s centers to day 2. An independent, simplified analysis for this demo, not the pipeline of a published study.',
 ctl:()=>`<div class="ds" role="group" aria-label="View">${VIEWS.map(v=>`<button data-v="${v}">${v}</button>`).join('')}</div><label class="tg">subject <select id="bsub" style="background:#0b1018;color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:4px 8px">${keys.map(k=>`<option>${k}</option>`).join('')}</select></label><div class="tg" style="font:12px 'IBM Plex Mono',monospace;color:var(--mut)">← → switch A / B / C</div>`,
 bind(){document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;build();sync()}));$('#bsub').addEventListener('change',e=>{sub=e.target.value;build();sync();e.target.blur()});sync()},
@@ -381,14 +386,41 @@ sx.fillStyle='#8b94a7';sx.textAlign='left';sx.fillText('40%',8,y0+26);sx.textAli
 const SC={syn:SYN,real:{N:mkReal('N'),J:mkReal('J')},comb:{N:mkComb('N'),J:mkComb('J')}};
 if(EX){['army','bci'].forEach(k=>{if(!EX[k]){const b=$('[data-s="'+k+'"]');if(b)b.remove()}});SC.basis={N:mkBasis('N'),J:mkBasis('J')};SC.time={N:mkTime('N'),J:mkTime('J')};SC.shuf={N:mkShuf('N'),J:mkShuf('J')};if(EX.army){const a=mkArmy();SC.army={N:a,J:a}}if(EX.bci){const b=mkBCI();SC.bci={N:b,J:b}}}else['basis','time','shuf','army','bci'].forEach(k=>{const b=$('[data-s="'+k+'"]');if(b)b.remove()});let cur=null,tab='syn',ds='N';
 const dsCtl=()=>'<div class="ds" role="group" aria-label="Dataset">'+['N','J'].map(k=>`<button data-ds="${k}" class="${k===ds?'on':''}">${DS_TEXT[k].name}</button>`).join('')+'</div>';
+function descFold(fold){const d=$('#d'),m=$('#dmore');d.classList.add('clamp');const over=d.scrollHeight>d.clientHeight+1;if(!fold)d.classList.remove('clamp');m.hidden=!over;m.textContent=fold?'More ▾':'Less ▴';m.setAttribute('aria-expanded',String(!fold))}
+$('#dmore').addEventListener('click',()=>descFold(!$('#d').classList.contains('clamp')));
+addEventListener('resize',()=>descFold($('#d').classList.contains('clamp')));
 function show(k){tab=k;cur=k==='syn'?SYN:k==='real'?realScene(ds):SC[k][ds];document.querySelectorAll('[data-s]').forEach(b=>{const on=b.dataset.s===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
-$('#t').textContent=cur.t;$('#d').textContent=cur.d;$('#ch').textContent=cur.c;
+$('#t').textContent=cur.t;$('#d').textContent=cur.d;$('#ch').textContent=cur.c;descFold(true);
 if(k==='syn'){$('#ctl').innerHTML=SYN.ctl();SYN.bind()}else{$('#ctl').innerHTML=(cur.noDs?'':dsCtl())+(k==='comb'?'<label class="tg"><input type="checkbox" id="gh"> show model predictions (ghost tubes)</label>':'');
 document.querySelectorAll('[data-ds]').forEach(b=>b.addEventListener('click',()=>{ds=b.dataset.ds;show(tab)}));const g=$('#gh');if(g){g.checked=ghosts;g.addEventListener('change',()=>ghosts=g.checked)}if(cur.ctl){$('#ctl').insertAdjacentHTML('beforeend',cur.ctl());cur.bind()}}
 cam.position.set(...cur.cam);ctl.target.set(0,0,0);ctl.autoRotate=!cur.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;$('.side').classList.toggle('big',['basis','time','shuf','army','bci'].includes(k));if(rp)rp.scene=cur.s}
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.s)));
+/* Play all: every tab in turn, for presenting. ← → jump between steps, P or the button starts/stops, Esc stops; clicking a control stops it. */
+const TOUR=[
+ {k:'syn',d:10,n:'Synthetic model'},
+ {k:'real',ds:'N',d:9,n:'Real data · monkey N'},
+ {k:'real',ds:'J',d:9,n:'Real data · monkey J'},
+ {k:'comb',ds:'N',d:9,n:'Model versus data'},
+ {k:'basis',ds:'N',d:13,n:'Change of basis'},
+ {k:'time',ds:'J',d:12,n:'Rotation over time'},
+ {k:'shuf',ds:'N',d:7,pre(){NULLS.shuf=true;NULLS.tme=false},n:'Null test · shuffle'},
+ {k:'shuf',ds:'N',d:8,pre(){NULLS.shuf=true;NULLS.tme=true},n:'Null tests · shuffle + TME'},
+ {k:'army',d:8,n:'Monkey army'},
+ {k:'bci',d:6,post(){cur.Z.go(0)},n:'BCI · A ellipses'},
+ {k:'bci',d:6,post(){cur.Z.go(1)},n:'BCI · B nearest center'},
+ {k:'bci',d:7,post(){cur.Z.go(2)},n:'BCI · C day 1 → day 2'}
+].filter(st=>st.k==='syn'||SC[st.k]);
+let tourI=-1,tourT=0;
+function tourUI(){const b=$('#tour'),bar=$('#tourbar');if(tourI<0){b.textContent='▶ Play all';b.classList.remove('on');bar.style.width='0'}else{b.textContent='■ Stop · '+(tourI+1)+'/'+TOUR.length+' '+TOUR[tourI].n;b.classList.add('on')}}
+function tourStep(i){tourI=Math.max(0,Math.min(TOUR.length-1,i));tourT=0;const st=TOUR[tourI];if(st.ds)ds=st.ds;if(st.k==='real')PCK=6;if(st.pre)st.pre();show(st.k);if(st.post)st.post();if(cur.restart)cur.restart();tourUI()}
+function tourStop(){tourI=-1;tourUI()}
+function tourTick(sec){if(tourI<0)return;tourT+=sec;const st=TOUR[tourI];$('#tourbar').style.width=Math.min(100,100*tourT/st.d)+'%';if(tourT>=st.d){if(tourI+1<TOUR.length)tourStep(tourI+1);else tourStop()}}
+$('#tour').addEventListener('click',()=>tourI<0?tourStep(0):tourStop());
+document.querySelector('.hud').addEventListener('pointerdown',e=>{if(tourI>=0&&e.isTrusted&&e.target.closest('button,input,select,label')&&!e.target.closest('#tour'))tourStop()},true);
 const held=new Set(),typing=()=>{const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&!/checkbox|range/.test(a.type))};
 addEventListener('keydown',e=>{if(!cur||typing()||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase();
+if(k==='p'){tourI<0?tourStep(0):tourStop();e.preventDefault();return}
+if(tourI>=0){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){tourStep(tourI+(e.key==='ArrowRight'?1:-1));e.preventDefault();return}if(e.key==='Escape'){tourStop();return}}
 if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const d=e.key==='ArrowRight'?1:-1;e.preventDefault();if(cur.Z)cur.Z.step(d);else if(tab!=='syn'&&!cur.noDs){ds=ds==='N'?'J':'N';show(tab)}}
 else if(cur.Z&&e.key==='Escape')cur.Z.go(-1);
 else if('wasdqe'.includes(k)&&k.length===1){held.add(k);e.preventDefault()}
@@ -405,7 +437,7 @@ let pd=null;cv.addEventListener('pointerdown',e=>pd=[e.clientX,e.clientY]);cv.ad
 function rs(){const w=cv.clientWidth,h=cv.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;if(w>800)cam.setViewOffset(w,h,-Math.min(200,w*.13),0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();if(comp)comp.setSize(w,h)}
 const ro=new ResizeObserver(rs);ro.observe(cv);rs();
 let last=performance.now();
-function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;moveKeys(dt);cur.update(dt);ctl.update();comp?comp.render():ren.render(cur.s,cam);requestAnimationFrame(frame)}
+function frame(now){const raw=(now-last)/1000,dt=Math.max(0,Math.min(.05,raw));last=now;tourTick(Math.max(0,Math.min(1,raw)));moveKeys(dt);cur.update(dt);ctl.update();comp?comp.render():ren.render(cur.s,cam);requestAnimationFrame(frame)}
 show('syn');requestAnimationFrame(frame);
 }catch(e){$('#d').textContent='The 3D scene could not start in this browser: '+e.message}
 }
