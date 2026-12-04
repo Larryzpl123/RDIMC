@@ -7,6 +7,7 @@ authors:
   - family-names: Zhong
     given-names: Peilin
     alias: Larry
+    orcid: "https://orcid.org/0009-0006-5542-8057"
   - family-names: Gong
     given-names: Ryan
 repository-code: "https://github.com/Larryzpl123/RDIMC"
