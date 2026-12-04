@@ -13,7 +13,7 @@ LAYOUT: full-bleed stage with glass overlays; stacks under 640px */
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 .tour{width:100%;min-height:40px;border-radius:10px;border:1px solid var(--tl);background:transparent;color:var(--tl);font:500 13px/1.2 "Space Grotesk",sans-serif;cursor:pointer;margin:-4px 0 6px;padding:4px 10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tour:hover{background:rgba(53,224,194,.1)}.tour.on{background:rgba(53,224,194,.14)}
 #d.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.dmore{background:none;border:0;color:var(--tl);font:500 12.5px/1.2 "Space Grotesk",sans-serif;cursor:pointer;padding:2px 0;margin:-6px 0 10px}.dmore:hover{text-decoration:underline}
+.drow{display:flex;align-items:center;gap:10px;margin-bottom:10px}.drow .chip{margin:0}.dmore{margin-left:auto;flex:none;background:none;border:0;color:var(--tl);font:500 12.5px/1.2 "Space Grotesk",sans-serif;cursor:pointer;padding:4px 0}.dmore:hover{text-decoration:underline}
 .tourtrack{height:3px;border-radius:2px;background:rgba(255,255,255,.08);margin-bottom:12px;overflow:hidden}#tourbar{height:100%;width:0;background:var(--tl)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -52,7 +52,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tl);outline-off
 <div class="pane hud">
 <div class="tabs" role="tablist" aria-label="Version"><button data-s="syn" role="tab">Synthetic</button><button data-s="real" role="tab">Real data</button><button data-s="comb" role="tab">Combined</button><button data-s="basis" role="tab">Basis change</button><button data-s="time" role="tab">Over time</button><button data-s="shuf" role="tab">Null tests</button><button data-s="army" role="tab">Monkey army</button><button data-s="bci" role="tab">BCI</button></div>
 <button id="tour" class="tour" aria-label="Play all tabs one after another">▶ Play all</button><div class="tourtrack"><div id="tourbar"></div></div>
-<h1 id="t">Loading</h1><p id="d" class="clamp">Loading the 3D scene.</p><button id="dmore" class="dmore" hidden aria-expanded="false">More ▾</button><span class="chip" id="ch"></span>
+<h1 id="t">Loading</h1><p id="d" class="clamp">Loading the 3D scene.</p><div class="drow"><span class="chip" id="ch"></span><button id="dmore" class="dmore" hidden aria-expanded="false">More ▾</button></div>
 <div class="eq" id="eq"></div><div class="ctl" id="ctl"></div>
 </div>
 <div class="pane side"><canvas id="sc"></canvas></div>
@@ -360,7 +360,7 @@ G.add(lbl(sub+' · '+view+': '+VS[view],'#e8ecf4',2.6,-R,-R-.75))}
 const Z={get i(){return VIEWS.indexOf(view)},step(d){view=VIEWS[(VIEWS.indexOf(view)+d+3)%3];build();sync()},go(i){if(i>=0){view=VIEWS[i];build();sync()}},pick(){},groups:()=>[]};
 function sync(){document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));const sl=$('#bsub');if(sl)sl.value=sub}
 build();
-return{s,get cam(){return fitCam([0,7.6,2.1])},still:true,noDs:true,Z,restart(){build()},t:'BCI: covariance as geometry',c:'eigenvectors · CSP (generalized eigenproblem) · nearest center',
+return{s,get cam(){return fitCam([0,7.6,2.1])},still:true,noDs:true,Z,restart(){build()},t:'BCI: covariance as geometry',c:'CSP eigenproblem · nearest center',
 d:'A comparison case from motor-imagery BCI: BCI Competition IV 2a, 9 people imagining left or right hand movement, two sessions on different days. Each trial is 2 s of 22-channel EEG (8–30 Hz). CSP, a generalized eigenvalue problem fitted on day 1 only, projects the 22 channels onto 2 components, so each trial becomes a 2 × 2 covariance matrix. A: each covariance as an ellipse. B: classify by the nearer class center. C: apply day 1’s centers to day 2. An independent, simplified analysis for this demo, not the pipeline of a published study.',
 ctl:()=>`<div class="ds" role="group" aria-label="View">${VIEWS.map(v=>`<button data-v="${v}">${v}</button>`).join('')}</div><label class="tg">subject <select id="bsub" style="background:#0b1018;color:var(--ink);border:1px solid var(--ln);border-radius:8px;padding:4px 8px">${keys.map(k=>`<option>${k}</option>`).join('')}</select></label><div class="tg" style="font:12px 'IBM Plex Mono',monospace;color:var(--mut)">← → switch A / B / C</div>`,
 bind(){document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.v;build();sync()}));$('#bsub').addEventListener('change',e=>{sub=e.target.value;build();sync();e.target.blur()});sync()},
@@ -396,25 +396,36 @@ document.querySelectorAll('[data-ds]').forEach(b=>b.addEventListener('click',()=
 cam.position.set(...cur.cam);ctl.target.set(0,0,0);ctl.autoRotate=!cur.still&&!matchMedia('(prefers-reduced-motion: reduce)').matches;$('.side').classList.toggle('big',['basis','time','shuf','army','bci'].includes(k));if(rp)rp.scene=cur.s}
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.s)));
 /* Play all: every tab in turn, for presenting. ← → jump between steps, P or the button starts/stops, Esc stops; clicking a control stops it. */
+const SYNDEF={a:-.12,w:1.6,b:.14};
+const setSyn=(k,v)=>{const r=$('#r'+k);if(!r)return;const old=r.value;r.value=v;if(r.value!==old)r.dispatchEvent(new Event('input'))};
+const keyed=(K,t)=>{if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(t<=K[i][0]){const[t0,v0]=K[i-1],[t1,v1]=K[i];return v0+(v1-v0)*smooth((t-t0)/(t1-t0))}return K[K.length-1][1]};
+const sweep=(k,hi,lo)=>{const d=SYNDEF[k],K=[[0,d],[1,d],[3,hi],[4,hi],[7,lo],[8,lo],[9.5,d],[10,d]];return t=>setSyn(k,keyed(K,t))};
+/* about 30 s per tab, so there is time to talk; the monkey army only briefly */
 const TOUR=[
- {k:'syn',d:10,n:'Synthetic model'},
- {k:'real',ds:'N',d:9,n:'Real data · monkey N'},
- {k:'real',ds:'J',d:9,n:'Real data · monkey J'},
- {k:'comb',ds:'N',d:9,n:'Model versus data'},
- {k:'basis',ds:'N',d:13,n:'Change of basis'},
- {k:'time',ds:'J',d:12,n:'Rotation over time'},
- {k:'shuf',ds:'N',d:7,pre(){NULLS.shuf=true;NULLS.tme=false},n:'Null test · shuffle'},
- {k:'shuf',ds:'N',d:8,pre(){NULLS.shuf=true;NULLS.tme=true},n:'Null tests · shuffle + TME'},
- {k:'army',d:8,n:'Monkey army'},
- {k:'bci',d:6,post(){cur.Z.go(0)},n:'BCI · A ellipses'},
- {k:'bci',d:6,post(){cur.Z.go(1)},n:'BCI · B nearest center'},
- {k:'bci',d:7,post(){cur.Z.go(2)},n:'BCI · C day 1 → day 2'}
+ {k:'syn',d:10,post(){['a','w','b'].forEach(k=>setSyn(k,SYNDEF[k]))},tick:sweep('a',.25,-.45),n:'Synthetic · a: growth ↔ decay'},
+ {k:'syn',d:10,tick:sweep('w',2.9,.4),n:'Synthetic · ω: spin speed'},
+ {k:'syn',d:10,tick:sweep('b',.38,-.45),n:'Synthetic · b: the real axis'},
+ {k:'real',ds:'J',pc:2,d:7.5,n:'Real data · monkey J · 2 PCs'},
+ {k:'real',ds:'J',pc:4,d:7.5,n:'Real data · monkey J · 4 PCs'},
+ {k:'real',ds:'J',pc:6,d:7.5,n:'Real data · monkey J · 6 PCs'},
+ {k:'real',ds:'J',pc:12,d:7.5,n:'Real data · monkey J · 12 PCs'},
+ {k:'comb',ds:'J',d:15,pre(){ghosts=true},n:'Model vs data · J · with ghost tubes'},
+ {k:'comb',ds:'J',d:15,pre(){ghosts=false},n:'Model vs data · J · without ghost tubes'},
+ {k:'basis',ds:'N',d:15,n:'Change of basis · monkey N'},
+ {k:'basis',ds:'J',d:15,n:'Change of basis · monkey J'},
+ {k:'time',ds:'N',d:15,n:'Rotation over time · monkey N'},
+ {k:'time',ds:'J',d:15,n:'Rotation over time · monkey J'},
+ {k:'shuf',ds:'N',d:30,pre(){NULLS.shuf=true;NULLS.tme=true},n:'Null tests · monkey N'},
+ {k:'army',d:15,n:'Monkey army'},
+ {k:'bci',d:10,post(){cur.Z.go(0)},n:'BCI · A ellipses'},
+ {k:'bci',d:10,post(){cur.Z.go(1)},n:'BCI · B nearest center'},
+ {k:'bci',d:10,post(){cur.Z.go(2)},n:'BCI · C day 1 → day 2'}
 ].filter(st=>st.k==='syn'||SC[st.k]);
 let tourI=-1,tourT=0;
 function tourUI(){const b=$('#tour'),bar=$('#tourbar');if(tourI<0){b.textContent='▶ Play all';b.classList.remove('on');bar.style.width='0'}else{b.textContent='■ Stop · '+(tourI+1)+'/'+TOUR.length+' '+TOUR[tourI].n;b.classList.add('on')}}
-function tourStep(i){tourI=Math.max(0,Math.min(TOUR.length-1,i));tourT=0;const st=TOUR[tourI];if(st.ds)ds=st.ds;if(st.k==='real')PCK=6;if(st.pre)st.pre();show(st.k);if(st.post)st.post();if(cur.restart)cur.restart();tourUI()}
+function tourStep(i){tourI=Math.max(0,Math.min(TOUR.length-1,i));tourT=0;const st=TOUR[tourI];if(st.ds)ds=st.ds;PCK=st.k==='real'?(st.pc||6):6;if(st.pre)st.pre();show(st.k);if(st.post)st.post();if(cur.restart)cur.restart();if(st.tick)st.tick(0);tourUI()}
 function tourStop(){tourI=-1;tourUI()}
-function tourTick(sec){if(tourI<0)return;tourT+=sec;const st=TOUR[tourI];$('#tourbar').style.width=Math.min(100,100*tourT/st.d)+'%';if(tourT>=st.d){if(tourI+1<TOUR.length)tourStep(tourI+1);else tourStop()}}
+function tourTick(sec){if(tourI<0)return;tourT+=sec;const st=TOUR[tourI];if(st.tick)st.tick(tourT);$('#tourbar').style.width=Math.min(100,100*tourT/st.d)+'%';if(tourT>=st.d){if(tourI+1<TOUR.length)tourStep(tourI+1);else tourStop()}}
 $('#tour').addEventListener('click',()=>tourI<0?tourStep(0):tourStop());
 document.querySelector('.hud').addEventListener('pointerdown',e=>{if(tourI>=0&&e.isTrusted&&e.target.closest('button,input,select,label')&&!e.target.closest('#tour'))tourStop()},true);
 const held=new Set(),typing=()=>{const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'&&!/checkbox|range/.test(a.type))};
