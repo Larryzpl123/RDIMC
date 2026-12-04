@@ -55,7 +55,7 @@ def load_nwb(path, sig=0.030, pre=0.05, post=0.55):
                                           n_units=len(units), n_trials=int(len(mo)))
 
 
-def jpca(R, tax):
+def jpca(R, tax, k=K):
     C, T, N = R.shape
     big = R.reshape(-1, N)
     Rn = R / (big.max(0) - big.min(0) + SOFT)
@@ -63,32 +63,32 @@ def jpca(R, tax):
     win = (tax >= WIN[0] - 1e-9) & (tax <= WIN[1] + 1e-9)
     small = Rn[:, win].reshape(-1, N); mu = small.mean(0)
     ev, V = np.linalg.eigh(np.cov((small - mu).T))               # PCA = eigenvectors of the covariance matrix
-    o = np.argsort(ev)[::-1]; P = V[:, o[:K]]
+    o = np.argsort(ev)[::-1]; P = V[:, o[:k]]
     A = (Rn[:, win] - mu) @ P
-    pre = A[:, :-1].reshape(-1, K); dS = (A[:, 1:] - A[:, :-1]).reshape(-1, K)
+    pre = A[:, :-1].reshape(-1, k); dS = (A[:, 1:] - A[:, :-1]).reshape(-1, k)
     Mfull = np.linalg.lstsq(pre, dS, rcond=None)[0].T          # least squares, any M
-    pairs = [(i, j) for i in range(K) for j in range(i + 1, K)]
+    pairs = [(i, j) for i in range(k) for j in range(i + 1, k)]
     cols = []
     for i, j in pairs:
-        E = np.zeros((K, K)); E[i, j] = 1; E[j, i] = -1; cols.append((pre @ E.T).ravel())
+        E = np.zeros((k, k)); E[i, j] = 1; E[j, i] = -1; cols.append((pre @ E.T).ravel())
     h = np.linalg.lstsq(np.stack(cols, 1), dS.ravel(), rcond=None)[0]   # least squares, skew-symmetric M
-    Ms = np.zeros((K, K))
+    Ms = np.zeros((k, k))
     for hk, (i, j) in zip(h, pairs):
         Ms[i, j] = hk; Ms[j, i] = -hk
     vd = (dS ** 2).sum()
     r2 = lambda M: (vd - ((dS - pre @ M.T) ** 2).sum()) / vd
     e, Ve = np.linalg.eig(Ms)
     planes = []
-    for k in np.argsort(-e.imag):
-        if e[k].imag <= 0: continue
-        a, b = Ve[:, k].real.copy(), Ve[:, k].imag.copy()
+    for q in np.argsort(-e.imag):
+        if e[q].imag <= 0: continue
+        a, b = Ve[:, q].real.copy(), Ve[:, q].imag.copy()
         a /= np.linalg.norm(a); b -= a * (a @ b); b /= np.linalg.norm(b)
-        planes.append((a, b, e[k].imag / DT))
-    a1, b1, w1 = planes[0]; a2 = planes[1][0]
+        planes.append((a, b, e[q].imag / DT))
+    a1, b1, w1 = planes[0]; a2 = planes[1][0] if len(planes) > 1 else np.zeros(k)   # k = 2 has one plane only
     B = np.stack([a1, b1, a2], 1)
     if (B.T @ Ms @ B)[1, 0] < 0: B[:, 1] *= -1                    # make the top plane rotate counter-clockwise
     origVar = ((small - mu) ** 2).sum()
-    plane_var = [float(((A.reshape(-1, K) @ np.stack([p[0], p[1]], 1)) ** 2).sum() / origVar) for p in planes]
+    plane_var = [float(((A.reshape(-1, k) @ np.stack([p[0], p[1]], 1)) ** 2).sum() / origVar) for p in planes]
     Y = (Rn - mu) @ P @ B
     disp = (tax >= DISP[0] - 1e-9) & (tax <= DISP[1] + 1e-9)
     Ys = Y[:, disp] * (2.0 / np.abs(Y[:, win, :2]).max())
@@ -98,7 +98,7 @@ def jpca(R, tax):
                 eig_skew=[[0.0, round(float(x.imag) / DT, 3)] for x in e],
                 eig_full=[[round(float(x.real) / DT, 3), round(float(x.imag) / DT, 3)] for x in np.linalg.eigvals(Mfull)],
                 R2_full=round(float(r2(Mfull)), 4), R2_skew=round(float(r2(Ms)), 4),
-                pca_var6=round(float(ev[o[:K]].sum() / ev.sum()), 4), plane_var=[round(v, 4) for v in plane_var])
+                pca_var6=round(float(ev[o[:k]].sum() / ev.sum()), 4), plane_var=[round(v, 4) for v in plane_var])
 
 
 if __name__ == "__main__":
