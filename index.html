@@ -129,14 +129,14 @@ d:'Model population activity as dx/dt = Mx. M’s complex pair a ± iω spins ac
 ctl:()=>`<label>a (in-plane)<input type="range" id="ra" min="-0.5" max="0.3" step="0.01" value="${P.a}"><output id="oa"></output></label><label>ω (spin)<input type="range" id="rw" min="0.3" max="3" step="0.05" value="${P.w}"><output id="ow"></output></label><label>b (axis)<input type="range" id="rb" min="-0.5" max="0.4" step="0.01" value="${P.b}"><output id="ob"></output></label>`,
 bind(){['a','w','b'].forEach(k=>{const r=$('#r'+k),o=$('#o'+k),u=()=>{P[k]=+r.value;o.textContent=(+r.value).toFixed(2);dirty=1};r.addEventListener('input',u);o.textContent=P[k].toFixed(2)})},
 set(k,v){if(P[k]===v)return;P[k]=v;dirty=1;const r=$('#r'+k),o=$('#o'+k);if(r){r.value=v;o.textContent=v.toFixed(2)}},
-update(dt){tt+=dt;if(dirty){build();dirty=0}const S=Q.clone().multiply(D(dt)).multiply(QT),M=Mof();F.step(S,M,dt,1,1);
+update(dt){dt*=1.6;/* Synthetic plays 1.6x faster */tt+=dt;if(dirty){build();dirty=0}const S=Q.clone().multiply(D(dt)).multiply(QT),M=Mof();F.step(S,M,dt,1,1);
 const ph=(tt*.35)%1;tubes.forEach((m,k)=>{const pa=m.userData.path,fi=ph*(pa.length-1),i0=Math.floor(fi);heads[k].position.copy(pa[i0]).lerp(pa[Math.min(pa.length-1,i0+1)],fi-i0)});
 const e=M.elements,r=i=>'['+f(e[i])+','+f(e[i+4])+','+f(e[i+8])+']';
 $('#eq').innerHTML='M = '+r(0)+'\n    '+r(1)+'\n    '+r(2)+'\n<b>λ</b> = '+f(P.a)+' ± '+P.w.toFixed(2)+'i,  <i>λ</i> = '+f(P.b);
 eigPlot('eigenvalues of M (complex plane)',[[P.a,P.w,'#ff5b3a'],[P.a,-P.w,'#ff5b3a'],[P.b,0,'#35e0c2']],1.8,3.4)}}})();
 /* ---------- real data (one builder per dataset) ---------- */
 const toV=p=>V(p[0],p[2]*.7,-p[1]);const CO=new THREE.Color(0xff5b3a),TL=new THREE.Color(0x35e0c2),mix=(r,l)=>{const c=CO.clone().lerp(TL,r);if(l)c.lerp(new THREE.Color(0xffffff),l);return c};
-const dtS=.01,SPEED=1/10;let clock=0;
+const dtS=.01,SPEED=1/6.5;let clock=0;
 const DS_TEXT={N:{name:'Monkey N · Fig. 3f data',d:'Monkey N, 218 units (single and multi-unit), 108 reach conditions. Trial-averaged firing rates from the official jPCA code pack: the data behind Fig. 3f of Churchland et al. 2012. Time zero is neural movement onset.',zero:'neural movement onset'},
 J:{name:'Monkey J · our pipeline',d:'Monkey J, 182 units, 2295 reaches in 108 maze conditions (DANDI 000128). We built the trial-averaged firing rates ourselves from raw spike times. Time zero is hand movement onset.',zero:'hand movement onset'}};
 function prep(RD){const T=RD.t,f0=v=>T.findIndex(t=>t>=v-1e-9),i0=0,i1=f0(RD.win[1]+.05),w0=f0(RD.win[0]),w1=f0(RD.win[1]),iM=f0(0);
