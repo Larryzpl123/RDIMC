@@ -4,7 +4,7 @@ An interactive 3D demo of jPCA, showing how motor cortex population activity rot
 
 Live demo: https://larryzpl123.github.io/RDIMC/
 
-Slides from the class presentation (December 8, 2026): [RDIMC-slides.pdf](RDIMC-slides.pdf)
+Slides: [RDIMC-slides.pdf](RDIMC-slides.pdf)
 
 Controls: drag to orbit; W/S or the scroll wheel zoom; A/D and Q/E move; R resets the view; ← → switch monkey, model or session.
 
