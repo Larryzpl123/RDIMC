@@ -6,6 +6,8 @@ Live demo: https://larryzpl123.github.io/RDIMC/
 
 Slides: [RDIMC-slides.pdf](RDIMC-slides.pdf)
 
+Report: [RDIMC-report.pdf](RDIMC-report.pdf)
+
 Controls: drag to orbit; W/S or the scroll wheel zoom; A/D and Q/E move; R resets the view; ← → switch monkey, model or session.
 
 ## Tabs
